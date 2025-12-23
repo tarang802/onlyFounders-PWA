@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Eye, EyeOff, ChevronDown } from 'lucide-react';
+import Link from 'next/link';
+import { Eye, EyeOff, ChevronDown, ArrowRight } from 'lucide-react';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -11,13 +12,14 @@ export default function LoginPage() {
   const [showInstitutions, setShowInstitutions] = useState(false);
 
   const institutions = [
-    'Harvard University',
-    'Stanford University',
-    'MIT',
-    'Yale University',
-    'Princeton University',
-    'Oxford University',
-    'Cambridge University'
+    'IIT Bombay',
+    'IIT Delhi',
+    'IIT Madras',
+    'BITS Pilani',
+    'VIT Vellore',
+    'Anna University',
+    'NIT Trichy',
+    'IIIT Hyderabad',
   ];
 
   const handleSubmit = () => {
@@ -26,27 +28,44 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Background Effects */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div
+          className="absolute top-0 right-0 w-full h-2/3 bg-cover bg-center opacity-10 mix-blend-color-dodge"
+          style={{ backgroundImage: "url('https://images.unsplash.com/photo-1516912481808-3406841bd33c?q=80&w=2444&auto=format&fit=crop')" }}
+        />
+        <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A] to-transparent z-10" />
+        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-[#0A0A0A]/80 via-transparent to-[#0A0A0A] z-10" />
+        <div className="absolute top-1/4 right-0 w-64 h-64 bg-red-900/20 rounded-full blur-3xl" />
+      </div>
+
+      <div className="w-full max-w-md relative z-20">
         {/* Login Card */}
-        <div className="bg-zinc-900 rounded-lg p-8 shadow-2xl">
+        <div className="glass-panel rounded-sm border border-[#2A2A2A] p-8 shadow-2xl">
+          {/* Gold accent line */}
+          <div className="h-[2px] bg-primary mb-8 -mt-8 -mx-8" />
+
           {/* Logo */}
-          <div className="flex justify-center mb-8">
-            <img src="/only-founders-logo.png" alt="OnlyFounders Logo" className="h-20 w-auto" />
+          <div className="text-center mb-8">
+            <h1 className="font-serif text-3xl font-bold tracking-tight text-white mb-2">
+              <span className="font-serif italic font-light text-2xl text-gray-300">Only</span>
+              <span className="luxury-gradient-text uppercase tracking-widest ml-1">Founders</span>
+            </h1>
           </div>
 
           {/* Title */}
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-light text-white mb-2">
-              Login
-            </h1>
-            <p className="text-gray-500 text-sm tracking-widest uppercase">
+            <h2 className="text-2xl font-light text-white mb-2">
+              Welcome Back
+            </h2>
+            <p className="text-gray-500 text-xs tracking-widest uppercase">
               The Exclusive Network
             </p>
           </div>
 
           {/* Form */}
-          <div className="space-y-6">
+          <div className="space-y-5">
             {/* Email Input */}
             <div>
               <input
@@ -54,7 +73,7 @@ export default function LoginPage() {
                 placeholder="EMAIL ADDRESS"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-transparent border-b border-gray-700 text-white placeholder-gray-600 py-3 px-0 focus:outline-none focus:border-teal-600 transition-colors text-sm tracking-wide"
+                className="w-full bg-transparent border-b border-gray-700 text-white placeholder-gray-600 py-3 px-0 focus:outline-none focus:border-primary transition-colors text-sm tracking-wide"
               />
             </div>
 
@@ -65,7 +84,7 @@ export default function LoginPage() {
                 placeholder="PASSWORD"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-transparent border-b border-gray-700 text-white placeholder-gray-600 py-3 px-0 pr-10 focus:outline-none focus:border-teal-600 transition-colors text-sm tracking-wide"
+                className="w-full bg-transparent border-b border-gray-700 text-white placeholder-gray-600 py-3 px-0 pr-10 focus:outline-none focus:border-primary transition-colors text-sm tracking-wide"
               />
               <button
                 type="button"
@@ -85,16 +104,16 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowInstitutions(!showInstitutions)}
-                className="w-full bg-transparent border-b border-gray-700 text-left py-3 px-0 pr-10 focus:outline-none focus:border-teal-600 transition-colors text-sm tracking-wide flex items-center justify-between"
+                className="w-full bg-transparent border-b border-gray-700 text-left py-3 px-0 pr-10 focus:outline-none focus:border-primary transition-colors text-sm tracking-wide flex items-center justify-between"
               >
                 <span className={institution ? 'text-white' : 'text-gray-600'}>
-                  {institution || 'Select Institution'}
+                  {institution || 'SELECT INSTITUTION'}
                 </span>
                 <ChevronDown className={`w-5 h-5 text-gray-500 transition-transform ${showInstitutions ? 'rotate-180' : ''}`} />
               </button>
-              
+
               {showInstitutions && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-zinc-800 rounded-lg shadow-xl max-h-48 overflow-y-auto z-10">
+                <div className="absolute top-full left-0 right-0 mt-2 bg-[#1A1A1A] border border-[#2A2A2A] rounded-sm shadow-xl max-h-48 overflow-y-auto z-20">
                   {institutions.map((inst) => (
                     <button
                       key={inst}
@@ -103,7 +122,7 @@ export default function LoginPage() {
                         setInstitution(inst);
                         setShowInstitutions(false);
                       }}
-                      className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-zinc-700 transition-colors"
+                      className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-[#2A2A2A] hover:text-primary transition-colors"
                     >
                       {inst}
                     </button>
@@ -115,9 +134,13 @@ export default function LoginPage() {
             {/* Submit Button */}
             <button
               onClick={handleSubmit}
-              className="w-full bg-yellow-500 hover:bg-yellow-600 text-black font-semibold py-4 rounded transition-colors uppercase tracking-wider text-sm mt-8"
+              className="group relative w-full overflow-hidden bg-primary hover:bg-primary-hover text-black font-semibold py-4 transition-all duration-300 transform hover:scale-[1.02] shadow-[0_0_20px_rgba(255,215,0,0.15)] hover:shadow-[0_0_30px_rgba(255,215,0,0.3)] mt-8"
             >
-              Enter Lounge
+              <span className="relative z-10 flex items-center justify-center tracking-widest uppercase text-sm">
+                Enter Lounge
+                <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </span>
+              <div className="absolute inset-0 h-full w-full scale-0 transition-all duration-300 group-hover:scale-100 group-hover:bg-white/20" />
             </button>
 
             {/* Footer Links */}
@@ -125,17 +148,16 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => alert('Password recovery would be implemented here')}
-                className="hover:text-gray-400 transition-colors uppercase tracking-wide"
+                className="hover:text-primary transition-colors uppercase tracking-wide"
               >
                 Forgot Password?
               </button>
-              <button
-                type="button"
-                onClick={() => {window.location.href = '/auth/register';}}
-                className="hover:text-gray-400 transition-colors uppercase tracking-wide"
+              <Link
+                href="/auth/register"
+                className="hover:text-primary transition-colors uppercase tracking-wide"
               >
-                New? Create Account
-              </button>
+                Create Account
+              </Link>
             </div>
           </div>
         </div>
@@ -144,6 +166,20 @@ export default function LoginPage() {
         <div className="text-center mt-6 text-xs text-gray-600 tracking-widest">
           © 2026 ONLYFOUNDERS
         </div>
+      </div>
+
+      {/* Corner Decorative Dots */}
+      <div className="fixed top-4 left-4 z-50">
+        <div className="h-1 w-1 bg-primary rounded-full animate-pulse shadow-[0_0_10px_#FFD700]" />
+      </div>
+      <div className="fixed top-4 right-4 z-50">
+        <div className="h-1 w-1 bg-primary rounded-full animate-pulse shadow-[0_0_10px_#FFD700]" />
+      </div>
+      <div className="fixed bottom-4 left-4 z-50">
+        <div className="h-1 w-1 bg-primary rounded-full animate-pulse shadow-[0_0_10px_#FFD700]" />
+      </div>
+      <div className="fixed bottom-4 right-4 z-50">
+        <div className="h-1 w-1 bg-primary rounded-full animate-pulse shadow-[0_0_10px_#FFD700]" />
       </div>
     </div>
   );

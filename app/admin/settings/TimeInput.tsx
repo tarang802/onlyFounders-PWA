@@ -12,7 +12,6 @@ export function TimeInput({ value, onChange }: TimeInputProps) {
   const openPicker = () => {
     if (inputRef.current) {
       // Prefer native picker when available
-      // @ts-expect-error showPicker is not in the TS lib yet for all targets
       if (typeof inputRef.current.showPicker === "function") {
         inputRef.current.showPicker();
       } else {

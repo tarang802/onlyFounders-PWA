@@ -1,14 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #09090B;
-  --color-surface: #18181B;
-  --color-border: #27272A;
+  --color-background: #0A0A0A;
+  --color-background-dark: #0A0A0A;
+  --color-surface: #121212;
+  --color-surface-dark: #121212;
+  --color-border: #2A2A2A;
+  --color-border-dark: #2A2A2A;
 
-  --color-primary: #EAB308;
+  --color-primary: #FFD700;
+  --color-primary-hover: #E6C200;
   --color-primary-foreground: #000000;
 
   --color-secondary: #991B1B;
+  --color-accent-red: #991B1B;
 
   --color-main: #FFFFFF;
   --color-muted: #A1A1AA;
@@ -21,6 +26,7 @@ body {
   background-color: var(--color-background);
   color: var(--color-main);
   font-family: var(--font-sans);
+  min-height: 100dvh;
 }
 
 h1,
@@ -30,4 +36,91 @@ h4,
 h5,
 h6 {
   font-family: var(--font-serif);
+}
+
+/* Luxury gradient text animation */
+.luxury-gradient-text {
+  background: linear-gradient(to right, #FFD700, #FDB931, #FFD700);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 3s infinite linear;
+  background-size: 200% auto;
+}
+
+@keyframes shine {
+  to {
+    background-position: 200% center;
+  }
+}
+
+/* Glass panel effect */
+.glass-panel {
+  background: rgba(18, 18, 18, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* College logo mask effect */
+.college-logo-mask {
+  filter: grayscale(100%) brightness(0.7) sepia(100%) hue-rotate(5deg) saturate(300%) contrast(0.8);
+  opacity: 0.6;
+  transition: all 0.3s ease;
+}
+
+.college-logo-mask:hover {
+  opacity: 1;
+  filter: grayscale(0%) brightness(1) sepia(0%);
+}
+
+/* Fade in up animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+/* Pulse animation for corner dots */
+@keyframes pulse-glow {
+
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 10px #FFD700;
+  }
+
+  50% {
+    opacity: 0.5;
+    box-shadow: 0 0 20px #FFD700;
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Hide scrollbar */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Selection styling */
+::selection {
+  background-color: var(--color-primary);
+  color: black;
 }
