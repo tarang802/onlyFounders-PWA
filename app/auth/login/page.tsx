@@ -2,29 +2,50 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Eye, EyeOff, ChevronDown, ArrowRight } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Eye, EyeOff, ArrowRight, Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [institution, setInstitution] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [showInstitutions, setShowInstitutions] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const institutions = [
-    'IIT Bombay',
-    'IIT Delhi',
-    'IIT Madras',
-    'BITS Pilani',
-    'VIT Vellore',
-    'Anna University',
-    'NIT Trichy',
-    'IIIT Hyderabad',
-  ];
+  const handleSubmit = async () => {
+    setError('');
+    setIsLoading(true);
 
-  const handleSubmit = () => {
-    console.log('Login attempt:', { email, password, institution });
-    alert('Login functionality would be implemented here');
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || 'Login failed');
+        return;
+      }
+
+      // Redirect based on role
+      const role = data.user?.profile?.role;
+      if (role === 'super_admin') {
+        router.push('/super-admin/dashboard');
+      } else if (role === 'admin') {
+        router.push('/admin/dashboard');
+      } else {
+        router.push('/dashboard');
+      }
+    } catch (err) {
+      setError('An error occurred. Please try again.');
+      console.error('Login error:', err);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -61,6 +82,13 @@ export default function LoginPage() {
             </p>
           </div>
 
+          {/* Error Message */}
+          {error && (
+            <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded text-red-400 text-sm">
+              {error}
+            </div>
+          )}
+
           {/* Form */}
           <div className="space-y-5">
             {/* Email Input */}
@@ -96,87 +124,52 @@ export default function LoginPage() {
               </button>
             </div>
 
-            {/* Institution Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setShowInstitutions(!showInstitutions)}
-                className="w-full bg-transparent border-b border-gray-700 text-left py-3 px-0 pr-10 focus:outline-none focus:border-primary transition-colors text-sm tracking-wide flex items-center justify-between"
-              >
-                <span className={institution ? 'text-white' : 'text-gray-600'}>
-                  {institution || 'SELECT INSTITUTION'}
-                </span>
-                <ChevronDown className={`w-5 h-5 text-gray-500 transition-transform ${showInstitutions ? 'rotate-180' : ''}`} />
-              </button>
-
-              {showInstitutions && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-[#1A1A1A] border border-[#2A2A2A] rounded-sm shadow-xl max-h-48 overflow-y-auto z-20">
-                  {institutions.map((inst) => (
-                    <button
-                      key={inst}
-                      type="button"
-                      onClick={() => {
-                        setInstitution(inst);
-                        setShowInstitutions(false);
-                      }}
-                      className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-[#2A2A2A] hover:text-primary transition-colors"
-                    >
-                      {inst}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
             {/* Submit Button */}
             <button
+              type="button"
               onClick={handleSubmit}
-              className="group relative w-full overflow-hidden bg-primary hover:bg-primary-hover text-black font-semibold py-4 transition-all duration-300 transform hover:scale-[1.02] shadow-[0_0_20px_rgba(255,215,0,0.15)] hover:shadow-[0_0_30px_rgba(255,215,0,0.3)] mt-8"
+              disabled={isLoading}
+              className="group w-full bg-primary hover:bg-primary-hover text-black font-semibold py-4 mt-6 transition-all duration-300 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <span className="relative z-10 flex items-center justify-center tracking-widest uppercase text-sm">
-                Enter Lounge
-                <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </span>
-              <div className="absolute inset-0 h-full w-full scale-0 transition-all duration-300 group-hover:scale-100 group-hover:bg-white/20" />
+              {isLoading ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <>
+                  <span className="tracking-widest text-sm">ENTER</span>
+                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </>
+              )}
             </button>
+          </div>
 
-            {/* Footer Links */}
-            <div className="flex justify-between items-center text-xs text-gray-500 mt-6">
-              <button
-                type="button"
-                onClick={() => alert('Password recovery would be implemented here')}
-                className="hover:text-primary transition-colors uppercase tracking-wide"
-              >
-                Forgot Password?
-              </button>
-              <Link
-                href="/auth/register"
-                className="hover:text-primary transition-colors uppercase tracking-wide"
-              >
-                Create Account
-              </Link>
-            </div>
+          {/* Forgot Password */}
+          <div className="mt-6 text-center">
+            <button type="button" className="text-gray-500 text-xs tracking-wider hover:text-gray-400 transition-colors">
+              FORGOT YOUR CREDENTIALS?
+            </button>
           </div>
         </div>
 
-        {/* Copyright */}
-        <div className="text-center mt-6 text-xs text-gray-600 tracking-widest">
-          © 2026 ONLYFOUNDERS
+        {/* Register Link */}
+        <div className="mt-8 text-center">
+          <p className="text-gray-600 text-sm">
+            Not a member yet?{' '}
+            <Link href="/auth/register" className="text-primary hover:text-primary-hover font-semibold transition-colors">
+              APPLY NOW
+            </Link>
+          </p>
         </div>
-      </div>
 
-      {/* Corner Decorative Dots */}
-      <div className="fixed top-4 left-4 z-50">
-        <div className="h-1 w-1 bg-primary rounded-full animate-pulse shadow-[0_0_10px_#FFD700]" />
-      </div>
-      <div className="fixed top-4 right-4 z-50">
-        <div className="h-1 w-1 bg-primary rounded-full animate-pulse shadow-[0_0_10px_#FFD700]" />
-      </div>
-      <div className="fixed bottom-4 left-4 z-50">
-        <div className="h-1 w-1 bg-primary rounded-full animate-pulse shadow-[0_0_10px_#FFD700]" />
-      </div>
-      <div className="fixed bottom-4 right-4 z-50">
-        <div className="h-1 w-1 bg-primary rounded-full animate-pulse shadow-[0_0_10px_#FFD700]" />
+        {/* Footer */}
+        <div className="mt-12 text-center">
+          <div className="flex items-center justify-center gap-4 text-xs text-gray-700">
+            <span>© 2026 ONLYFOUNDERS</span>
+            <span>•</span>
+            <span>PRIVACY</span>
+            <span>•</span>
+            <span>TERMS</span>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1,40 +1,95 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Eye, EyeOff, ChevronDown, ArrowRight } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Eye, EyeOff, ChevronDown, ArrowRight, Loader2 } from 'lucide-react';
+import type { College } from '@/lib/types/database';
 
 export default function RegisterPage() {
+    const router = useRouter();
     const [formData, setFormData] = useState({
         fullName: '',
         email: '',
         password: '',
         confirmPassword: '',
-        institution: '',
+        collegeId: '',
     });
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [showInstitutions, setShowInstitutions] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [colleges, setColleges] = useState<College[]>([]);
 
-    const institutions = [
-        'IIT Bombay',
-        'IIT Delhi',
-        'IIT Madras',
-        'BITS Pilani',
-        'VIT Vellore',
-        'Anna University',
-        'NIT Trichy',
-        'IIIT Hyderabad',
-    ];
+    useEffect(() => {
+        async function fetchColleges() {
+            try {
+                const response = await fetch('/api/colleges');
+                const data = await response.json();
+                if (data.colleges) {
+                    setColleges(data.colleges);
+                }
+            } catch (err) {
+                console.error('Failed to fetch colleges:', err);
+            }
+        }
+        fetchColleges();
+    }, []);
 
     const handleChange = (field: string, value: string) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
     };
 
-    const handleSubmit = () => {
-        console.log('Register attempt:', formData);
-        alert('Registration functionality would be implemented here');
+    const handleSubmit = async () => {
+        setError('');
+
+        if (!formData.fullName || !formData.email || !formData.password || !formData.collegeId) {
+            setError('Please fill in all required fields');
+            return;
+        }
+
+        if (formData.password !== formData.confirmPassword) {
+            setError('Passwords do not match');
+            return;
+        }
+
+        if (formData.password.length < 6) {
+            setError('Password must be at least 6 characters');
+            return;
+        }
+
+        setIsLoading(true);
+
+        try {
+            const response = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: formData.email,
+                    password: formData.password,
+                    fullName: formData.fullName,
+                    collegeId: formData.collegeId,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                setError(data.error || 'Registration failed');
+                return;
+            }
+
+            router.push('/dashboard');
+        } catch (err) {
+            setError('An error occurred. Please try again.');
+            console.error('Register error:', err);
+        } finally {
+            setIsLoading(false);
+        }
     };
+
+    const selectedCollege = colleges.find(c => c.id === formData.collegeId);
 
     return (
         <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-4 relative overflow-hidden">
@@ -70,6 +125,13 @@ export default function RegisterPage() {
                         </p>
                     </div>
 
+                    {/* Error Message */}
+                    {error && (
+                        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded text-red-400 text-sm">
+                            {error}
+                        </div>
+                    )}
+
                     {/* Form */}
                     <div className="space-y-5">
                         {/* Full Name Input */}
@@ -101,25 +163,25 @@ export default function RegisterPage() {
                                 onClick={() => setShowInstitutions(!showInstitutions)}
                                 className="w-full bg-transparent border-b border-gray-700 text-left py-3 px-0 pr-10 focus:outline-none focus:border-primary transition-colors text-sm tracking-wide flex items-center justify-between"
                             >
-                                <span className={formData.institution ? 'text-white' : 'text-gray-600'}>
-                                    {formData.institution || 'SELECT INSTITUTION'}
+                                <span className={selectedCollege ? 'text-white' : 'text-gray-600'}>
+                                    {selectedCollege?.name || 'SELECT INSTITUTION'}
                                 </span>
                                 <ChevronDown className={`w-5 h-5 text-gray-500 transition-transform ${showInstitutions ? 'rotate-180' : ''}`} />
                             </button>
 
                             {showInstitutions && (
                                 <div className="absolute top-full left-0 right-0 mt-2 bg-[#1A1A1A] border border-[#2A2A2A] rounded-sm shadow-xl max-h-48 overflow-y-auto z-20">
-                                    {institutions.map((inst) => (
+                                    {colleges.map((college) => (
                                         <button
-                                            key={inst}
+                                            key={college.id}
                                             type="button"
                                             onClick={() => {
-                                                handleChange('institution', inst);
+                                                handleChange('collegeId', college.id);
                                                 setShowInstitutions(false);
                                             }}
                                             className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-[#2A2A2A] hover:text-primary transition-colors"
                                         >
-                                            {inst}
+                                            {college.name}
                                         </button>
                                     ))}
                                 </div>
@@ -173,11 +235,18 @@ export default function RegisterPage() {
                         {/* Submit Button */}
                         <button
                             onClick={handleSubmit}
-                            className="group relative w-full overflow-hidden bg-primary hover:bg-primary-hover text-black font-semibold py-4 transition-all duration-300 transform hover:scale-[1.02] shadow-[0_0_20px_rgba(255,215,0,0.15)] hover:shadow-[0_0_30px_rgba(255,215,0,0.3)] mt-8"
+                            disabled={isLoading}
+                            className="group relative w-full overflow-hidden bg-primary hover:bg-primary-hover text-black font-semibold py-4 transition-all duration-300 transform hover:scale-[1.02] shadow-[0_0_20px_rgba(255,215,0,0.15)] hover:shadow-[0_0_30px_rgba(255,215,0,0.3)] mt-8 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             <span className="relative z-10 flex items-center justify-center tracking-widest uppercase text-sm">
-                                Create Account
-                                <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                                {isLoading ? (
+                                    <Loader2 className="w-5 h-5 animate-spin" />
+                                ) : (
+                                    <>
+                                        Create Account
+                                        <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                                    </>
+                                )}
                             </span>
                             <div className="absolute inset-0 h-full w-full scale-0 transition-all duration-300 group-hover:scale-100 group-hover:bg-white/20" />
                         </button>

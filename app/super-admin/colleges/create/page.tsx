@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Building2, Eye, EyeOff, User, Check } from "lucide-react";
+import { ArrowLeft, Building2, Eye, EyeOff, User, Check, Loader2 } from "lucide-react";
 import SuperAdminBottomNav from "../../../components/SuperAdminBottomNav";
 
 export default function CreateCollegePage() {
@@ -15,20 +15,77 @@ export default function CreateCollegePage() {
         adminPassword: "",
     });
     const [showPassword, setShowPassword] = useState(false);
+    const [isCreating, setIsCreating] = useState(false);
     const [isCreated, setIsCreated] = useState(false);
+    const [error, setError] = useState("");
+    const [createdCollegeId, setCreatedCollegeId] = useState("");
 
     const handleChange = (field: string, value: string) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setError("");
+
         if (!formData.collegeName || !formData.adminName || !formData.adminEmail || !formData.adminPassword) {
-            alert("Please fill in all required fields");
+            setError("Please fill in all required fields");
             return;
         }
-        console.log("Creating college with initial admin:", formData);
-        setIsCreated(true);
+
+        if (formData.adminPassword.length < 6) {
+            setError("Password must be at least 6 characters");
+            return;
+        }
+
+        setIsCreating(true);
+
+        try {
+            // Step 1: Create the college
+            const collegeRes = await fetch('/api/super-admin/colleges/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: formData.collegeName,
+                    location: formData.location || null,
+                    status: 'active',
+                }),
+            });
+
+            if (!collegeRes.ok) {
+                const data = await collegeRes.json();
+                setError(data.error || 'Failed to create college');
+                return;
+            }
+
+            const collegeData = await collegeRes.json();
+            const collegeId = collegeData.college.id;
+            setCreatedCollegeId(collegeId);
+
+            // Step 2: Create the admin for this college
+            const adminRes = await fetch(`/api/super-admin/colleges/${collegeId}/admins`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    fullName: formData.adminName,
+                    email: formData.adminEmail,
+                    password: formData.adminPassword,
+                }),
+            });
+
+            if (!adminRes.ok) {
+                const data = await adminRes.json();
+                setError(data.error || 'College created but failed to create admin');
+                // Still show success for college creation
+            }
+
+            setIsCreated(true);
+        } catch (err) {
+            console.error('Create failed:', err);
+            setError('An error occurred. Please try again.');
+        } finally {
+            setIsCreating(false);
+        }
     };
 
     const handleGoBack = () => {
@@ -74,6 +131,13 @@ export default function CreateCollegePage() {
             <div className="relative z-10 px-6 py-8 max-w-md mx-auto">
                 {!isCreated ? (
                     <form onSubmit={handleSubmit} className="space-y-6">
+                        {/* Error Message */}
+                        {error && (
+                            <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm">
+                                {error}
+                            </div>
+                        )}
+
                         {/* College Details */}
                         <div className="bg-[#121212] border border-[#262626] rounded-xl p-5">
                             <h2 className="text-[10px] text-primary font-bold uppercase tracking-widest mb-4">
@@ -153,7 +217,7 @@ export default function CreateCollegePage() {
                                     </label>
                                     <input
                                         type={showPassword ? "text" : "password"}
-                                        placeholder="••••••••"
+                                        placeholder="Min 6 characters"
                                         value={formData.adminPassword}
                                         onChange={(e) => handleChange("adminPassword", e.target.value)}
                                         className="w-full bg-[#0A0A0A] border border-[#262626] text-white placeholder-gray-600 py-3 px-4 pr-12 focus:outline-none focus:border-green-500 transition-colors text-sm rounded-lg"
@@ -173,9 +237,14 @@ export default function CreateCollegePage() {
                         {/* Submit Button */}
                         <button
                             type="submit"
-                            className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-4 rounded-xl transition-all duration-300 shadow-[0_0_20px_rgba(34,197,94,0.15)] hover:shadow-[0_0_30px_rgba(34,197,94,0.25)] uppercase tracking-widest text-sm"
+                            disabled={isCreating}
+                            className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-4 rounded-xl transition-all duration-300 shadow-[0_0_20px_rgba(34,197,94,0.15)] hover:shadow-[0_0_30px_rgba(34,197,94,0.25)] uppercase tracking-widest text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
                         >
-                            Create College & Admin
+                            {isCreating ? (
+                                <Loader2 className="w-5 h-5 animate-spin" />
+                            ) : (
+                                "Create College & Admin"
+                            )}
                         </button>
                     </form>
                 ) : (
@@ -214,6 +283,7 @@ export default function CreateCollegePage() {
                                         adminEmail: "",
                                         adminPassword: "",
                                     });
+                                    setError("");
                                 }}
                                 className="flex-1 border border-[#262626] text-gray-400 font-semibold py-3 rounded-xl hover:border-green-500 hover:text-green-500 transition-colors text-sm uppercase tracking-wider"
                             >
