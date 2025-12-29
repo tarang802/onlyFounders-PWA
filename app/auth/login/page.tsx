@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, ArrowRight, Loader2 } from 'lucide-react';
+import { FeedbackButton } from '@/components/ui/FeedbackButton';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -125,11 +126,12 @@ export default function LoginPage() {
             </div>
 
             {/* Submit Button */}
-            <button
+            <FeedbackButton
               type="button"
               onClick={handleSubmit}
               disabled={isLoading}
               className="group w-full bg-primary hover:bg-primary-hover text-black font-semibold py-4 mt-6 transition-all duration-300 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              feedbackType="process"
             >
               {isLoading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -139,7 +141,7 @@ export default function LoginPage() {
                   <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </>
               )}
-            </button>
+            </FeedbackButton>
           </div>
 
           {/* Forgot Password */}
@@ -163,7 +165,7 @@ export default function LoginPage() {
         {/* Footer */}
         <div className="mt-12 text-center">
           <div className="flex items-center justify-center gap-4 text-xs text-gray-700">
-            <span>© 2026 ONLYFOUNDERS</span>  
+            <span>© 2026 ONLYFOUNDERS</span>
           </div>
         </div>
       </div>

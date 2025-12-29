@@ -36,7 +36,7 @@ export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
     // Public routes that don't require authentication
-    const publicRoutes = ['/', '/auth/login', '/auth/register'];
+    const publicRoutes = ['/', '/auth/login', '/auth/register', '/manifest.json', '/sw.js'];
     const isPublicRoute = publicRoutes.includes(pathname);
 
     // API routes handle their own auth
@@ -65,6 +65,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
     matcher: [
-        '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+        '/((?!_next/static|_next/image|favicon.ico|manifest.json|sw.js|workbox-.*|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
     ],
 };

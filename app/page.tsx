@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FeedbackLink } from "@/components/ui/FeedbackLink";
 import Image from "next/image";
 
 export default function LandingPage() {
@@ -26,9 +27,9 @@ export default function LandingPage() {
       <main className="relative z-20 flex-grow flex flex-col items-center justify-center px-6 py-12 w-full max-w-md mx-auto">
         {/* Logo Section */}
         <div className="w-full flex flex-col items-center mb-12 animate-fade-in-up">
-            <div className="relative z-10 text-center">
-              <img src="/only-founders-logo.png" alt="OnlyFounders Logo" className="mx-auto h-32 w-auto" />
-            </div>
+          <div className="relative z-10 text-center">
+            <img src="/only-founders-logo.png" alt="OnlyFounders Logo" className="mx-auto h-32 w-auto" />
+          </div>
 
           <p className="text-white text-lg font-light tracking-wide text-center opacity-90 pt-6 w-3/4 mx-auto">
             The One Of Kind Hackathon Platform For Student Founders
@@ -37,9 +38,10 @@ export default function LandingPage() {
 
         {/* CTA Section */}
         <div className="w-full space-y-6 flex flex-col items-center">
-          <Link
+          <FeedbackLink
             href="/auth/register"
             className="group relative w-full overflow-hidden bg-primary hover:bg-primary-hover text-black font-medium py-4 px-8 text-center transition-all duration-300 transform hover:scale-[1.02] shadow-[0_0_20px_rgba(255,215,0,0.15)] hover:shadow-[0_0_30px_rgba(255,215,0,0.3)] border border-yellow-600/50"
+            feedbackType="success"
           >
             <span className="relative z-10 flex items-center justify-center tracking-widest uppercase text-sm font-bold">
               Enter Platform
@@ -53,7 +55,7 @@ export default function LandingPage() {
               </svg>
             </span>
             <div className="absolute inset-0 h-full w-full scale-0 rounded-none transition-all duration-300 group-hover:scale-100 group-hover:bg-white/20" />
-          </Link>
+          </FeedbackLink>
 
           <div className="flex items-center space-x-2 text-xs text-gray-500 uppercase tracking-widest mt-8">
             <span className="h-px w-8 bg-gray-800" />

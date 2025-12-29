@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
@@ -16,11 +16,30 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "OnlyFounders App",
   description: "OnlyFounders by MIC and Yuva | OnlyFounders App",
+  manifest: "/manifest.json",
   icons: {
     icon: "/only-founders-app.png",
+    apple: "/icons/icon-192x192.png",
   },
-  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "OnlyFounders",
+  },
+  formatDetection: {
+    telephone: false,
+  },
 };
+
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+};
+
+import NotificationManager from "@/components/NotificationManager";
 
 export default function RootLayout({
   children,
@@ -29,14 +48,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        <meta name="theme-color" content="#000000" />
-      </head>
       <body
         className={`${playfair.variable} ${inter.variable} antialiased`}
       >
         <Providers>
           {children}
+          <NotificationManager />
         </Providers>
       </body>
     </html>
