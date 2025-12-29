@@ -163,11 +163,7 @@ export default function LoginPage() {
         {/* Footer */}
         <div className="mt-12 text-center">
           <div className="flex items-center justify-center gap-4 text-xs text-gray-700">
-            <span>© 2026 ONLYFOUNDERS</span>
-            <span>•</span>
-            <span>PRIVACY</span>
-            <span>•</span>
-            <span>TERMS</span>
+            <span>© 2026 ONLYFOUNDERS</span>  
           </div>
         </div>
       </div>

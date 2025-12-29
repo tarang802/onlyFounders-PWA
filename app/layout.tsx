@@ -14,8 +14,12 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "OnlyFounders",
-  description: "The Exclusive Network for Elite Student Founders",
+  title: "OnlyFounders App",
+  description: "OnlyFounders by MIC and Yuva | OnlyFounders App",
+  icons: {
+    icon: "/only-founders-app.png",
+  },
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({
@@ -25,6 +29,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <meta name="theme-color" content="#000000" />
+      </head>
       <body
         className={`${playfair.variable} ${inter.variable} antialiased`}
       >
