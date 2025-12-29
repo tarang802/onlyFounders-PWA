@@ -735,8 +735,9 @@ export default function AdminSubmissionsPage() {
                         status === 'waiting' ? "Our judges are reviewing your pitch deck." :
                           "Check your submission for updates.";
 
-                    // Send to all team members
+                    // Send to all team members (in-app + push)
                     for (const member of selectedTeam.members) {
+                      // In-app notification
                       await fetch('/api/notifications', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -745,6 +746,17 @@ export default function AdminSubmissionsPage() {
                           title,
                           description,
                           type: status === 'not_selected' ? 'warning' : 'info'
+                        })
+                      });
+
+                      // Web Push (background/closed app)
+                      await fetch('/api/web-push/send', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          userId: member.user.id,
+                          title,
+                          message: description
                         })
                       });
                     }

@@ -21,4 +21,5 @@ export default withPWA({
   dest: "public",
   register: true,
   skipWaiting: true,
+  importScripts: ['/custom-sw.js'],
 })(nextConfig);
