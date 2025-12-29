@@ -26,24 +26,11 @@ export default function LandingPage() {
       <main className="relative z-20 flex-grow flex flex-col items-center justify-center px-6 py-12 w-full max-w-md mx-auto">
         {/* Logo Section */}
         <div className="w-full flex flex-col items-center mb-12 animate-fade-in-up">
-          <div className="relative w-48 h-48 mb-6 flex items-center justify-center">
-            <div className="absolute inset-0 bg-gradient-to-br from-red-900/20 to-transparent rounded-full blur-2xl" />
             <div className="relative z-10 text-center">
-              <h1
-                className="font-serif text-5xl md:text-6xl font-bold tracking-tight text-white mb-2"
-                style={{ textShadow: "0 4px 20px rgba(0,0,0,0.5)" }}
-              >
-                <span className="font-serif italic font-light text-4xl block mb-[-10px] text-gray-300 transform -rotate-2 ml-[-40px]">
-                  Only
-                </span>
-                <span className="luxury-gradient-text uppercase tracking-widest text-primary">
-                  Founders
-                </span>
-              </h1>
+              <img src="/only-founders-logo.png" alt="OnlyFounders Logo" className="mx-auto h-32 w-auto" />
             </div>
-          </div>
 
-          <p className="text-white text-lg font-light tracking-wide text-center opacity-90 border-t border-gray-800 pt-6 w-3/4 mx-auto">
+          <p className="text-white text-lg font-light tracking-wide text-center opacity-90 pt-6 w-3/4 mx-auto">
             The One Of Kind Hackathon Platform For Student Founders
           </p>
         </div>

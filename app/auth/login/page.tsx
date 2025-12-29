@@ -48,10 +48,7 @@ export default function LoginPage() {
 
           {/* Logo */}
           <div className="text-center mb-8">
-            <h1 className="font-serif text-3xl font-bold tracking-tight text-white mb-2">
-              <span className="font-serif italic font-light text-2xl text-gray-300">Only</span>
-              <span className="luxury-gradient-text uppercase tracking-widest ml-1">Founders</span>
-            </h1>
+            <img src="/only-founders-logo.png" alt="OnlyFounders Logo" className="mx-auto h-20 w-auto" />
           </div>
 
           {/* Title */}

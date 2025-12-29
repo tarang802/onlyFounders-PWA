@@ -131,10 +131,7 @@ export default function DashboardPage() {
         {/* Top Bar */}
         {hasTeam && (
           <div className="flex items-center justify-between pb-4 border-b border-[#262626]">
-            <h1 className="font-serif text-lg font-semibold tracking-tight">
-              <span className="italic font-light text-gray-300">Only</span>
-              <span className="text-primary">Founders</span>
-            </h1>
+            <img src="/only-founders-logo.png" alt="OnlyFounders Logo" className="mx-auto h-20 w-auto left-2" />
             <button
               onClick={() => setShowAlerts(true)}
               className="relative p-2"
