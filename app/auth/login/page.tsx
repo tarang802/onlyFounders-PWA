@@ -146,9 +146,9 @@ export default function LoginPage() {
 
           {/* Forgot Password */}
           <div className="mt-6 text-center">
-            <button type="button" className="text-gray-500 text-xs tracking-wider hover:text-gray-400 transition-colors">
+            <Link href="/auth/forgot-password" className="text-gray-500 text-xs tracking-wider hover:text-gray-400 transition-colors">
               FORGOT YOUR CREDENTIALS?
-            </button>
+            </Link>
           </div>
         </div>
 

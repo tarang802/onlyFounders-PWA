@@ -2,17 +2,22 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, KeySquare, GraduationCap } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, KeySquare, GraduationCap, Loader2 } from "lucide-react";
 import StudentBottomNav from "../../components/StudentBottomNav";
 
 export default function JoinTeamPage() {
+  const router = useRouter();
   const [code, setCode] = useState(["", "", "", "", "", ""]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleCodeChange = (index: number, value: string) => {
     if (value.length > 1) return;
     const newCode = [...code];
     newCode[index] = value.toUpperCase();
     setCode(newCode);
+    setError("");
 
     // Auto-focus next input
     if (value && index < 5) {
@@ -28,11 +33,36 @@ export default function JoinTeamPage() {
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const fullCode = code.join("");
-    if (fullCode.length === 6) {
-      console.log("Joining with code:", fullCode);
-      alert("Join team functionality would be implemented here");
+    if (fullCode.length !== 6) {
+      setError("Please enter all 6 characters");
+      return;
+    }
+
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch('/api/teams/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: fullCode })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || 'Failed to join team');
+        return;
+      }
+
+      // Success - redirect to dashboard
+      router.push('/dashboard');
+    } catch (err) {
+      setError('Something went wrong. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -100,14 +130,31 @@ export default function JoinTeamPage() {
             </p>
           </div>
 
+          {/* Error Message */}
+          {error && (
+            <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+              <p className="text-red-400 text-sm text-center">{error}</p>
+            </div>
+          )}
+
           {/* Submit Button */}
           <button
             onClick={handleSubmit}
-            className="group relative w-full overflow-hidden bg-primary hover:bg-primary-hover text-black font-semibold py-4 transition-all duration-300 transform hover:scale-[1.02] shadow-[0_0_20px_rgba(255,215,0,0.15)] hover:shadow-[0_0_30px_rgba(255,215,0,0.3)] mt-8"
+            disabled={isLoading}
+            className="group relative w-full overflow-hidden bg-primary hover:bg-primary-hover text-black font-semibold py-4 transition-all duration-300 transform hover:scale-[1.02] shadow-[0_0_20px_rgba(255,215,0,0.15)] hover:shadow-[0_0_30px_rgba(255,215,0,0.3)] mt-4 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
           >
             <span className="relative z-10 flex items-center justify-center tracking-widest uppercase text-sm">
-              Enter Dashboard
-              <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin mr-2" />
+                  Joining...
+                </>
+              ) : (
+                <>
+                  Join Team
+                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </>
+              )}
             </span>
             <div className="absolute inset-0 h-full w-full scale-0 transition-all duration-300 group-hover:scale-100 group-hover:bg-white/20" />
           </button>

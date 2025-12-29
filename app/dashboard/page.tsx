@@ -389,20 +389,9 @@ export default function DashboardPage() {
         {!hasTeam && (
           <>
             <section className="flex flex-col items-center text-center mt-14">
-              <div className="mt-12 mb-6 flex justify-center">
-                <div className="h-20 w-20 rounded-2xl bg-[#121212] border border-[#262626] flex items-center justify-center">
-                  <Sparkles className="w-8 h-8 text-primary" />
-                </div>
-              </div>
 
-              <h2 className="text-3xl font-serif font-bold text-white">
-                <span className="italic font-medium text-gray-300">Only</span>{" "}
-                <span className="text-primary">FOUNDERS</span>
-              </h2>
-
-              <p className="mt-2 text-[10px] tracking-[0.3em] uppercase text-gray-500 font-bold">
-                Hackathon Portal
-              </p>
+              <img src="/only-founders-logo.png" alt="OnlyFounders Logo" className="mx-auto h-40 w-auto left-2" />
+              
             </section>
 
             <p className="mt-10 px-6 text-center text-gray-400 leading-relaxed">

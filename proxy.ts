@@ -36,7 +36,7 @@ export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
     // Public routes that don't require authentication
-    const publicRoutes = ['/', '/auth/login', '/auth/register', '/manifest.json', '/sw.js'];
+    const publicRoutes = ['/', '/auth/login', '/auth/register', '/auth/forgot-password', '/auth/reset-password', '/manifest.json', '/sw.js'];
     const isPublicRoute = publicRoutes.includes(pathname);
 
     // API routes handle their own auth
