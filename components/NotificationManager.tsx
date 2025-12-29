@@ -172,14 +172,14 @@ export default function NotificationManager() {
 
     return (
         <div className="fixed bottom-4 right-4 z-50 animate-in slide-in-from-bottom-4 fade-in duration-500">
-            <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 shadow-2xl max-w-sm flex flex-col gap-3">
+            <div className="bg-[#121212] border border-[#262626] rounded-xl p-4 shadow-[0_20px_50px_rgba(0,0,0,0.8)] max-w-sm flex flex-col gap-3">
                 <div className="flex items-start gap-3">
-                    <div className="p-2 bg-indigo-500/20 rounded-lg text-indigo-400">
+                    <div className="p-2 bg-primary/20 rounded-lg text-primary border border-primary/30">
                         <Bell size={20} />
                     </div>
                     <div className="flex-1">
                         <h3 className="font-semibold text-white text-sm">Enable Live Notifications</h3>
-                        <p className="text-xs text-gray-400 mt-1">
+                        <p className="text-xs text-gray-500 mt-1">
                             Get instant updates about new founders and matches.
                         </p>
                     </div>
@@ -187,13 +187,13 @@ export default function NotificationManager() {
                 <div className="flex gap-2 mt-2">
                     <button
                         onClick={() => setIsSupported(false)}
-                        className="flex-1 px-3 py-2 text-xs font-medium text-gray-400 hover:text-white transition-colors rounded-lg hover:bg-white/5"
+                        className="flex-1 px-3 py-2 text-xs font-medium text-gray-500 hover:text-white transition-colors rounded-lg border border-[#262626] hover:border-gray-500"
                     >
                         Later
                     </button>
                     <button
                         onClick={requestPermission}
-                        className="flex-1 px-3 py-2 text-xs font-medium bg-white text-black hover:bg-gray-200 transition-colors rounded-lg shadow-sm active:scale-95"
+                        className="flex-1 px-3 py-2 text-xs font-semibold bg-primary hover:bg-primary-hover text-black transition-colors rounded-lg shadow-[0_0_15px_rgba(255,215,0,0.2)] active:scale-95"
                     >
                         Enable
                     </button>

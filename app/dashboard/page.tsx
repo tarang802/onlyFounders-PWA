@@ -29,6 +29,7 @@ import {
   User,
 } from "lucide-react";
 import StudentBottomNav from "../components/StudentBottomNav";
+import NotificationCenter from "@/components/NotificationCenter";
 import { useCache } from "@/lib/cache/CacheProvider";
 import type { Notification, ScheduleEvent, Team, Profile } from "@/lib/types/database";
 
@@ -311,17 +312,7 @@ export default function DashboardPage() {
         {hasTeam && (
           <div className="flex items-center justify-between pb-4 border-b border-[#262626]">
             <img src="/only-founders-logo.png" alt="OnlyFounders Logo" className="mx-auto h-20 w-auto left-2" />
-            <button
-              onClick={() => setShowAlerts(true)}
-              className="relative p-2"
-            >
-              <Bell size={20} className="text-gray-500 hover:text-primary transition-colors cursor-pointer" />
-              {unreadAlerts > 0 && (
-                <span className="absolute top-1 right-1 h-4 w-4 bg-red-600 rounded-full text-[9px] text-white flex items-center justify-center font-bold animate-pulse">
-                  {unreadAlerts}
-                </span>
-              )}
-            </button>
+            <NotificationCenter />
           </div>
         )}
 

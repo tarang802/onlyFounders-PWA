@@ -95,6 +95,7 @@ export default function AdminSubmissionsPage() {
   const [selectedTeam, setSelectedTeam] = useState<TeamDetails | null>(null);
   const [loadingTeam, setLoadingTeam] = useState(false);
   const [showTeamModal, setShowTeamModal] = useState(false);
+  const [toast, setToast] = useState<{ message: string; show: boolean }>({ message: '', show: false });
 
   const fetchData = useCallback(async () => {
     try {
@@ -720,10 +721,46 @@ export default function AdminSubmissionsPage() {
                   </div>
                 )}
 
+                {/* Send Notification Button */}
+                <button
+                  onClick={async () => {
+                    if (!selectedTeam?.submission) return;
+                    const status = selectedTeam.submission.status;
+                    const title = status === 'selected' ? "Congratulations! You've been selected!" :
+                      status === 'not_selected' ? "Submission Update" :
+                        status === 'waiting' ? "Your submission is under review" :
+                          "Submission status updated";
+                    const description = status === 'selected' ? "Your team has been selected to advance to the next round." :
+                      status === 'not_selected' ? "Thank you for participating. Keep building!" :
+                        status === 'waiting' ? "Our judges are reviewing your pitch deck." :
+                          "Check your submission for updates.";
+
+                    // Send to all team members
+                    for (const member of selectedTeam.members) {
+                      await fetch('/api/notifications', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          userId: member.user.id,
+                          title,
+                          description,
+                          type: status === 'not_selected' ? 'warning' : 'info'
+                        })
+                      });
+                    }
+                    setToast({ message: 'Notifications sent to team members!', show: true });
+                    setTimeout(() => setToast({ message: '', show: false }), 3000);
+                  }}
+                  className="w-full mt-6 py-3 bg-primary hover:bg-primary-hover text-black font-semibold rounded-lg transition-colors text-sm flex items-center justify-center gap-2"
+                >
+                  <Mail className="w-4 h-4" />
+                  Send Status Notification
+                </button>
+
                 {/* Close Button */}
                 <button
                   onClick={() => { setShowTeamModal(false); setSelectedTeam(null); }}
-                  className="w-full mt-6 py-3 border border-[#262626] text-gray-400 font-semibold rounded-lg hover:border-primary hover:text-primary transition-colors text-sm"
+                  className="w-full mt-3 py-3 border border-[#262626] text-gray-400 font-semibold rounded-lg hover:border-primary hover:text-primary transition-colors text-sm"
                 >
                   Close
                 </button>
@@ -733,6 +770,18 @@ export default function AdminSubmissionsPage() {
                 Failed to load team details
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Toast Notification */}
+      {toast.show && (
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[200] animate-in slide-in-from-bottom-4 fade-in duration-300">
+          <div className="bg-[#121212] border border-primary/30 rounded-xl px-6 py-3 shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_20px_rgba(255,215,0,0.1)] flex items-center gap-3">
+            <div className="w-6 h-6 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center">
+              <Mail className="w-3 h-3 text-primary" />
+            </div>
+            <p className="text-white text-sm font-medium">{toast.message}</p>
           </div>
         </div>
       )}
