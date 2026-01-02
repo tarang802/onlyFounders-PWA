@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Search, Plus, TrendingUp, Users, Building2, Edit2, Trash2, UserPlus, X, Loader2 } from "lucide-react";
+import { Search, Plus, TrendingUp, Users, Building2, Edit2, Trash2, UserPlus, X, Loader2, Eye } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import SuperAdminBottomNav from "../../components/SuperAdminBottomNav";
@@ -225,8 +225,8 @@ export default function SuperAdminCollegesPage() {
                   <div><span className="text-white font-semibold">{college.teams}</span><span className="text-gray-500 ml-1">teams</span></div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Link href={`/super-admin/colleges/${college.id}/admins`} className="p-2 text-gray-500 hover:text-primary transition-colors" title="Manage Admins">
-                    <UserPlus className="w-4 h-4" />
+                  <Link href={`/super-admin/colleges/${college.id}`} className="p-2 text-gray-500 hover:text-primary transition-colors" title="View Details">
+                    <Eye className="w-4 h-4" />
                   </Link>
                   <button onClick={() => handleEdit(college)} className="p-2 text-gray-500 hover:text-primary transition-colors" title="Edit"><Edit2 className="w-4 h-4" /></button>
                   <button onClick={() => handleDelete(college.id)} disabled={isDeleting === college.id} className="p-2 text-gray-500 hover:text-red-500 transition-colors disabled:opacity-50" title="Delete">

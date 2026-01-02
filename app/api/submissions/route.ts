@@ -57,6 +57,18 @@ export async function GET(request: NextRequest) {
                 submissions = data?.filter(
                     (s: { team?: { college_id?: string } }) => s.team?.college_id === profile.college_id
                 );
+            } else if (profile.role === 'super_admin') {
+                // Check if specific college ID is requested
+                const url = new URL(request.url);
+                const collegeId = url.searchParams.get('collegeId');
+
+                if (collegeId) {
+                    submissions = data?.filter(
+                        (s: { team?: { college_id?: string } }) => s.team?.college_id === collegeId
+                    );
+                } else {
+                    submissions = data;
+                }
             } else {
                 submissions = data;
             }

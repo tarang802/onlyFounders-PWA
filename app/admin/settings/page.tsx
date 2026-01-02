@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Calendar, Clock, Settings, Loader2, LogOut, Edit3, X, Check, Trophy, Bell, Send, AlertTriangle, Info } from "lucide-react";
+import { Calendar, Clock, Settings, Loader2, LogOut, Edit3, X, Check, Trophy, Bell, Send, AlertTriangle, Info, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import AdminBottomNav from "../../components/AdminBottomNav";
 import { useCache } from "@/lib/cache/CacheProvider";
@@ -140,6 +140,10 @@ export default function AdminSettingsPage() {
   const [sendingNotification, setSendingNotification] = useState(false);
   const [notificationSent, setNotificationSent] = useState("");
 
+  // Internal Details state
+  const [internalDetails, setInternalDetails] = useState<string>("{}");
+  const [savingInternalDetails, setSavingInternalDetails] = useState(false);
+
   const fetchData = useCallback(async () => {
     try {
       const cachedUser = cache.get<{ name: string; college: string }>('admin-user');
@@ -164,6 +168,13 @@ export default function AdminSettingsPage() {
       if (settingsRes.ok) {
         const data = await settingsRes.json();
         setSettings({ ...defaultSettings, ...data.settings });
+      }
+
+      // Fetch internal details
+      const collegeRes = await fetch('/api/admin/college');
+      if (collegeRes.ok) {
+        const data = await collegeRes.json();
+        setInternalDetails(data.college?.internal_details?.notes || "");
       }
     } catch (err) {
       console.error('Failed to fetch:', err);
@@ -213,6 +224,28 @@ export default function AdminSettingsPage() {
       setError('Failed to save settings');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSaveInternalDetails = async () => {
+    setSavingInternalDetails(true);
+    try {
+      const res = await fetch('/api/admin/college', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ internalDetails: { notes: internalDetails } }),
+      });
+
+      if (res.ok) {
+        alert('Notes saved successfully');
+      } else {
+        alert('Failed to save notes');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Failed to save notes');
+    } finally {
+      setSavingInternalDetails(false);
     }
   };
 
@@ -454,6 +487,30 @@ export default function AdminSettingsPage() {
         >
           {saving ? <><Loader2 className="w-4 h-4 animate-spin" />Saving...</> : 'Save Changes'}
         </button>
+
+        {/* Internal Details Section */}
+        <section>
+          <h2 className="mb-3 text-[10px] font-bold uppercase tracking-widest text-primary">Admin Notes</h2>
+          <div className="bg-[#121212] border border-[#262626] rounded-xl overflow-hidden p-5">
+            <textarea
+              value={internalDetails}
+              onChange={(e) => setInternalDetails(e.target.value)}
+              rows={6}
+              placeholder='Add internal notes...'
+              className="w-full bg-[#0A0A0A] border border-[#262626] rounded-lg p-4 text-sm text-gray-300 focus:outline-none focus:border-primary resize-y mb-4"
+            />
+            <div className="flex justify-end">
+              <button
+                onClick={handleSaveInternalDetails}
+                disabled={savingInternalDetails}
+                className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-black font-semibold px-4 py-2 rounded-lg transition-colors text-xs"
+              >
+                {savingInternalDetails ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
+                Save Notes
+              </button>
+            </div>
+          </div>
+        </section>
 
         {/* Notifications Section */}
         <section>

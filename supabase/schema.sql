@@ -27,6 +27,7 @@ CREATE TABLE colleges (
     name VARCHAR(255) NOT NULL,
     location VARCHAR(255),
     logo_url TEXT,
+    internal_details JSONB DEFAULT '{}',
     status college_status DEFAULT 'active',
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()

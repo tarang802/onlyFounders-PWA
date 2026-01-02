@@ -78,7 +78,7 @@ export async function PATCH(
     try {
         const { id } = await params;
         const body = await request.json();
-        const { name, location, logoUrl, status } = body;
+        const { name, location, logoUrl, status, internalDetails } = body;
 
         const supabase = await createAnonClient();
         const supabaseAdmin = createAdminClient();
@@ -105,6 +105,7 @@ export async function PATCH(
         if (location !== undefined) updateData.location = location;
         if (logoUrl !== undefined) updateData.logo_url = logoUrl;
         if (status) updateData.status = status;
+        if (internalDetails !== undefined) updateData.internal_details = internalDetails;
 
         const { data: college, error: updateError } = await supabaseAdmin
             .from('colleges')
